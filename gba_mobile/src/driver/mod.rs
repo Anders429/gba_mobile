@@ -570,6 +570,13 @@ where
     > {
         unsafe { self.active.config(self.config) }
     }
+
+    pub(crate) fn write_config_status(
+        self,
+        config_generation: Generation,
+    ) -> Result<bool, !> {
+        todo!()
+    }
 }
 
 #[derive(Debug)]
@@ -864,7 +871,14 @@ where
     pub(crate) fn write_config(
         &mut self,
         format: Format,
-    ) -> Result<(), error::link::Error<Socket1, Socket2, Dns, Config<Format>>> {
+    ) -> Result<Generation, error::link::Error<Socket1, Socket2, Dns, Config<Format>>> {
         self.active.write_config(self.config, format)
+    }
+
+    pub(crate) fn cancel_write_config(
+        &mut self,
+        config_generation: Generation,
+    ) -> Result<(), !> {
+        todo!()
     }
 }

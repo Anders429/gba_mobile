@@ -9,12 +9,7 @@ pub mod error;
 pub use error::Error;
 
 use crate::{
-    Adapter, ArrayVec, Config, Connection, Driver, Generation, Internet, Pending, Socket, config,
-    connection,
-    digit::IntoDigits,
-    dns,
-    pending::{self, Pendable, PendableError},
-    socket,
+    Adapter, ArrayVec, Config, Connection, Driver, Generation, Internet, Pending, Socket, config::{self, WriteSuccess}, connection, digit::IntoDigits, dns, pending::{self, Pendable, PendableError}, socket,
 };
 use core::{marker::PhantomData, net::Ipv4Addr};
 
@@ -260,10 +255,14 @@ where
         &self,
         driver: &mut Driver<Socket1, Socket2, Dns, Config<Format>>,
         format: Format,
-    ) -> Result<(), Error<Socket1, Socket2, Dns, Config<Format>>> {
+    ) -> Result<Pending<WriteSuccess, Socket1, Socket2, Dns, Config<Format>>, Error<Socket1, Socket2, Dns, Config<Format>>> {
         driver
             .as_active_mut(self.link_generation)?
             .write_config(format)
+            .map(|config_generation| Pending::new(config::Pending {
+                link_generation: self.link_generation,
+                config_generation,
+            }))
             .map_err(Into::into)
     }
 }

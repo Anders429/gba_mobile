@@ -1,8 +1,13 @@
 pub mod format;
 pub mod mobile_system_gb;
 
+mod pending;
+
 #[doc(inline)]
 pub use format::Format;
+pub use pending::WriteSuccess;
+
+pub(crate) use pending::Pending;
 
 use crate::{
     dns,
@@ -11,6 +16,7 @@ use crate::{
         queue::item::{self, ConfigSubItem},
     },
     socket,
+    Generation,
 };
 use core::{
     fmt,
@@ -72,6 +78,8 @@ where
     Format: self::Format,
 {
     pub(crate) data: Data<Format>,
+    pub(crate) generation: Generation,
+    pub(crate) write_completed: bool,
 }
 
 impl<Format> Config<Format>
@@ -82,6 +90,9 @@ where
         Self {
             // This value will be initialized upon linking with the adapter.
             data: Data::Segments(segments),
+            generation: Generation::new(),
+            // No write is queued upon construction, so we default to no write pending.
+            write_completed: true,
         }
     }
 }
@@ -95,6 +106,8 @@ where
         formatter
             .debug_struct("Config")
             .field("data", &self.data)
+            .field("generation", &self.generation)
+            .field("write_completed", &self.write_completed)
             .finish()
     }
 }

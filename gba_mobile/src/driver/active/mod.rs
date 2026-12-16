@@ -987,7 +987,7 @@ where
         &mut self,
         config: &mut crate::Config<Format>,
         value: Format,
-    ) -> Result<(), super::error::link::Error<Socket1, Socket2, Dns, Config>>
+    ) -> Result<Generation, super::error::link::Error<Socket1, Socket2, Dns, Config>>
     where
         Format: config::Format,
     {
@@ -995,9 +995,17 @@ where
             Err(super::error::link::Error::closed())
         } else {
             config.data = config::Data::Config(value);
+            config.generation = config.generation.increment();
+            config.write_completed = false;
             self.queue.set_write_config();
-            Ok(())
+            Ok(config.generation)
         }
+    }
+
+    pub(crate) fn write_config_status(
+        &self,
+    ) -> () {
+        todo!()
     }
 
     pub(super) fn vblank(
