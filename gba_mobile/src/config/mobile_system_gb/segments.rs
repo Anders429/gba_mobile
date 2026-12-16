@@ -33,7 +33,7 @@ impl Segments {
         let mut phone_number_raw = [0; 8];
         unsafe {
             ptr::copy_nonoverlapping(
-                bytes.as_ptr().add(5 + (24 * index.get())),
+                bytes.as_ptr().add(24 * index.get()),
                 phone_number_raw.as_mut_ptr(),
                 8,
             );
@@ -43,7 +43,7 @@ impl Segments {
         let mut id = [0; 16];
         unsafe {
             ptr::copy_nonoverlapping(
-                bytes.as_ptr().add(13 + (24 * index.get())),
+                bytes.as_ptr().add(8 + (24 * index.get())),
                 id.as_mut_ptr(),
                 16,
             );
@@ -60,11 +60,11 @@ impl format::Segments for Segments {
         match self {
             Self::Data => Location {
                 offset: 0,
-                length: RangedU8::new_static::<0x71>(),
+                length: RangedU8::new_static::<0x76>(),
             },
             Self::ConfigSlots { .. } => Location {
-                offset: 0x71,
-                length: RangedU8::new_static::<0x4f>(),
+                offset: 0x76,
+                length: RangedU8::new_static::<0x4a>(),
             },
         }
     }
@@ -112,7 +112,7 @@ impl format::Segments for Segments {
                 }
 
                 // Checksum.
-                let checksum = bytes[..0x71]
+                let checksum = bytes[..0x76]
                     .iter()
                     .copied()
                     .fold(0u16, |sum, byte| sum.wrapping_add(byte as u16));
@@ -140,12 +140,12 @@ impl format::Segments for Segments {
 
                 // Checksum.
                 checksum = checksum.wrapping_add(
-                    bytes[..0x4d]
+                    bytes[..0x48]
                         .iter()
                         .copied()
                         .fold(0u16, |sum, byte| sum.wrapping_add(byte as u16)),
                 );
-                let received_checksum = ((bytes[77] as u16) << 8) | (bytes[78] as u16);
+                let received_checksum = ((bytes[0x48] as u16) << 8) | (bytes[0x49] as u16);
                 if checksum != received_checksum {
                     return Err(Error::Checksum {
                         calculated: checksum,
