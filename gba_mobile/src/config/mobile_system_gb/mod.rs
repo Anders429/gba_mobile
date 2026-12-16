@@ -95,8 +95,8 @@ impl super::Format for Config {
         Segments::Data
     }
 
-    fn write(&self, request: usize, bytes: &mut [u8; 128]) -> Location {
-        match request {
+    fn write(&self, segment: usize, bytes: &mut [u8; 128]) -> Location {
+        match segment {
             0 => {
                 // Header.
                 bytes[0] = b'M';

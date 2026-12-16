@@ -1,7 +1,7 @@
 use super::{
-    SocketSubFlow, login,
+    SocketSubFlow, login, read_config,
     request::{idle, packet, packet::payload},
-    reset, start, transfer_data,
+    reset, start, transfer_data, write_config,
 };
 use crate::{
     config,
@@ -96,8 +96,8 @@ impl<const MAX_LEN: usize> core::error::Error for Dns<MAX_LEN> {
 
 #[derive(Clone, Debug)]
 pub(crate) enum Config {
-    ReadConfig(packet::Error<payload::ReadConfig>),
-    WriteConfig(packet::Error<payload::WriteConfig>),
+    ReadConfig(read_config::Error),
+    WriteConfig(write_config::Error),
 }
 
 impl Display for Config {

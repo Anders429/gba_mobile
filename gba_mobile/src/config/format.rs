@@ -13,7 +13,7 @@ pub trait Format: Sized + Clone {
     type Error: Clone + core::error::Error + 'static;
 
     fn segments() -> Self::Segments;
-    fn write(&self, request: usize, bytes: &mut [u8; 128]) -> Location;
+    fn write(&self, segment: usize, bytes: &mut [u8; 128]) -> Location;
 }
 
 pub enum ReadResult<Format, Segments> {

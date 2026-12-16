@@ -1,3 +1,7 @@
+mod error;
+
+pub(in crate::driver) use error::Error;
+
 use super::request::{Packet, packet, packet::payload};
 use crate::{Config, Timer, config, driver::Adapter, mmio::serial::TransferLength};
 use core::{
@@ -9,7 +13,7 @@ use either::Either;
 
 pub(in super::super) struct WriteConfig<Format> {
     packet: Packet<payload::WriteConfig>,
-    request: usize,
+    segment: usize,
     format: PhantomData<Format>,
 }
 
@@ -36,7 +40,7 @@ where
                         transfer_length,
                         timer,
                     ),
-                    request: 0,
+                    segment: 0,
                     format: PhantomData,
                 })
             } else {
@@ -61,30 +65,34 @@ where
         packet_data: &mut packet::Data,
         transfer_length: TransferLength,
         config: &Config<Format>,
-    ) -> Result<Option<Self>, packet::Error<payload::WriteConfig>> {
-        match self.packet.serial(timer, packet_data)? {
+    ) -> Result<Option<Self>, Error> {
+        match self
+            .packet
+            .serial(timer, packet_data)
+            .map_err(|error| Error::new(error, self.segment))?
+        {
             Either::Left(packet) => Ok(Some(Self {
                 packet,
-                request: self.request,
+                segment: self.segment,
                 format: PhantomData,
             })),
             Either::Right(response) => {
                 *adapter = response.adapter;
-                if self.request + 1 == Format::WRITES {
+                if self.segment + 1 == Format::WRITES {
                     // We are done writing.
                     Ok(None)
                 } else {
                     // We still have more to write.
                     if let config::Data::Config(format) = &config.data {
                         let mut data = [0; 128];
-                        let location = format.write(self.request + 1, &mut data);
+                        let location = format.write(self.segment + 1, &mut data);
                         Ok(Some(Self {
                             packet: Packet::new(
                                 payload::WriteConfig::new(packet_data, location, &data),
                                 transfer_length,
                                 timer,
                             ),
-                            request: self.request + 1,
+                            segment: self.segment + 1,
                             format: PhantomData,
                         }))
                     } else {
@@ -107,7 +115,7 @@ impl<Format> Debug for WriteConfig<Format> {
         formatter
             .debug_struct("WriteConfig")
             .field("packet", &self.packet)
-            .field("request", &self.request)
+            .field("segment", &self.segment)
             .field("format", &self.format)
             .finish()
     }

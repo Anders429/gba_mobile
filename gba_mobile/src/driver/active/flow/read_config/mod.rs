@@ -1,3 +1,7 @@
+mod error;
+
+pub(in crate::driver) use error::Error;
+
 use super::{
     super::Phase,
     request::{Packet, packet, packet::payload},
@@ -17,6 +21,7 @@ use either::Either;
 pub(in super::super) struct ReadConfig<Format> {
     packet: Packet<payload::ReadConfig>,
     link_generation: Generation,
+    segment: usize,
     format: PhantomData<Format>,
 }
 
@@ -39,6 +44,7 @@ where
                     timer,
                 ),
                 link_generation,
+                segment: 0,
                 format: PhantomData,
             })
         } else {
@@ -64,12 +70,17 @@ where
         config: &mut Config<Format>,
         phase: &mut Phase,
         link_generation: Generation,
-    ) -> Result<Option<Self>, packet::Error<payload::ReadConfig>> {
-        match self.packet.serial(timer, packet_data)? {
+    ) -> Result<Option<Self>, Error> {
+        match self
+            .packet
+            .serial(timer, packet_data)
+            .map_err(|error| Error::new(error, self.segment))?
+        {
             Either::Left(packet) => Ok(Some(Self {
                 packet,
                 link_generation: self.link_generation,
                 format: PhantomData,
+                segment: self.segment,
             })),
             Either::Right(response) => {
                 *adapter = response.adapter;
@@ -87,6 +98,7 @@ where
                                         timer,
                                     ),
                                     link_generation: self.link_generation,
+                                    segment: self.segment + 1,
                                     format: PhantomData,
                                 })
                             }
@@ -127,6 +139,7 @@ impl<Format> Debug for ReadConfig<Format> {
             .debug_struct("ReadConfig")
             .field("packet", &self.packet)
             .field("link_generation", &self.link_generation)
+            .field("segment", &self.segment)
             .field("format", &self.format)
             .finish()
     }
