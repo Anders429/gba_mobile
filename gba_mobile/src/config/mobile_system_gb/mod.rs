@@ -145,7 +145,7 @@ impl super::Format for Config {
 
                 Location {
                     offset: 0,
-                    length: RangedU8::new_static::<0x71>(),
+                    length: RangedU8::new_static::<0x76>(),
                 }
             }
             1 => {
@@ -156,12 +156,12 @@ impl super::Format for Config {
                             .phone_number
                             .as_raw_bytes()
                             .as_ptr(),
-                        bytes.as_mut_ptr().add(5),
+                        bytes.as_mut_ptr(),
                         8,
                     );
                     ptr::copy_nonoverlapping(
                         self.configuration_slots[0].id.as_ptr(),
-                        bytes.as_mut_ptr().add(13),
+                        bytes.as_mut_ptr().add(8),
                         16,
                     );
                     ptr::copy_nonoverlapping(
@@ -169,12 +169,12 @@ impl super::Format for Config {
                             .phone_number
                             .as_raw_bytes()
                             .as_ptr(),
-                        bytes.as_mut_ptr().add(29),
+                        bytes.as_mut_ptr().add(24),
                         8,
                     );
                     ptr::copy_nonoverlapping(
                         self.configuration_slots[1].id.as_ptr(),
-                        bytes.as_mut_ptr().add(37),
+                        bytes.as_mut_ptr().add(32),
                         16,
                     );
                     ptr::copy_nonoverlapping(
@@ -182,23 +182,23 @@ impl super::Format for Config {
                             .phone_number
                             .as_raw_bytes()
                             .as_ptr(),
-                        bytes.as_mut_ptr().add(53),
+                        bytes.as_mut_ptr().add(48),
                         8,
                     );
                     ptr::copy_nonoverlapping(
                         self.configuration_slots[2].id.as_ptr(),
-                        bytes.as_mut_ptr().add(61),
+                        bytes.as_mut_ptr().add(56),
                         16,
                     );
                 }
 
                 let checksum = self.checksum();
-                bytes[77] = (checksum >> 8) as u8;
-                bytes[78] = checksum as u8;
+                bytes[0x48] = (checksum >> 8) as u8;
+                bytes[0x49] = checksum as u8;
 
                 Location {
-                    offset: 0x71,
-                    length: RangedU8::new_static::<0x4f>(),
+                    offset: 0x76,
+                    length: RangedU8::new_static::<0x4a>(),
                 }
             }
             _ => unreachable!(),
