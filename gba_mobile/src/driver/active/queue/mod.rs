@@ -35,8 +35,6 @@ where
     const DISCONNECT: Self = Self::bits(0b0000_0000_0000_1000);
 
     /// Based on the socket, we will either do TCP or UDP here.
-    ///
-    /// Additionally, we'll include DNS or not based on whether we have a URL or an IP.
     const SOCKET_1_OPEN: Self = Self::bits(0b0000_0000_0001_0000);
     const SOCKET_1_CLOSE: Self = Self::bits(0b0000_0000_0010_0000);
     const SOCKET_2_OPEN: Self = Self::bits(0b0000_0000_0100_0000);
