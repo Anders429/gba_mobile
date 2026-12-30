@@ -440,6 +440,13 @@ where
     }
 
     /// Returns whether the driver is actively communicating with the adapter.
+    ///
+    /// Will return `false` if no session has been started, has encountered an error, or if the
+    /// last active session has fully concluded. Note that this can return `true` even if
+    /// [`Link::close()`] has been successfully called, as the driver may still be communicating
+    /// the relevant session closing packets with the adapter.
+    ///
+    /// [`Link::close()`]: crate::Link::close()
     pub fn is_active(&self) -> bool {
         matches!(self.state, State::Active(_))
     }
