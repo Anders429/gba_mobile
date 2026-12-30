@@ -438,6 +438,11 @@ where
             State::Error(_) => {}
         }
     }
+
+    /// Returns whether the driver is actively communicating with the adapter.
+    pub fn is_active(&self) -> bool {
+        matches!(self.state, State::Active(_))
+    }
 }
 
 #[derive(Debug)]
