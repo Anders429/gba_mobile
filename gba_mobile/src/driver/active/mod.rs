@@ -977,7 +977,9 @@ where
         } else {
             match &config.data {
                 config::Data::Config(format) => Ok(Ok(format.clone())),
-                config::Data::Segments(_) => Err(super::error::config::Error::uninitialized()),
+                config::Data::Uninitialized | config::Data::Segments(_) => {
+                    Err(super::error::config::Error::uninitialized())
+                }
                 config::Data::Error(error) => Ok(Err(error.clone())),
             }
         }

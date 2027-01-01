@@ -48,8 +48,16 @@ pub(crate) enum Data<Format>
 where
     Format: self::Format,
 {
+    /// No data has been read yet.
+    Uninitialized,
+    /// Reading data from the adapter has begun, with the current state being stored.
+    ///
+    /// We cannot actually read the entire EEPROM space at once, so we often need to read multiple
+    /// segments and store state between reads.
     Segments(Format::Segments),
+    /// Config data that has been successfully read and parsed.
     Config(Format),
+    /// An error that occurred while parsing the config format from the data stored on the adapter.
     Error(Format::Error),
 }
 
@@ -60,6 +68,7 @@ where
 {
     fn fmt(&self, formatter: &mut Formatter) -> fmt::Result {
         match self {
+            Self::Uninitialized => formatter.write_str("Uninitialized"),
             Self::Segments(segments) => formatter.debug_tuple("Segments").field(segments).finish(),
             Self::Config(format) => formatter.debug_tuple("Config").field(format).finish(),
             Self::Error(error) => formatter.debug_tuple("Error").field(error).finish(),
@@ -78,9 +87,15 @@ impl<Format> Config<Format>
 where
     Format: self::Format,
 {
-    pub const fn new(segments: Format::Segments) -> Self {
+    pub const fn new() -> Self {
         Self {
             // This value will be initialized upon linking with the adapter.
+            data: Data::Uninitialized,
+        }
+    }
+
+    pub(crate) fn from_segments(segments: Format::Segments) -> Self {
+        Self {
             data: Data::Segments(segments),
         }
     }

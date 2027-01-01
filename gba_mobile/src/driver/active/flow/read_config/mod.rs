@@ -34,22 +34,21 @@ where
         timer: Timer,
         packet_data: &mut packet::Data,
         link_generation: Generation,
-        config: &Config<Format>,
-    ) -> Option<Self> {
-        if let config::Data::Segments(segments) = &config.data {
-            Some(Self {
-                packet: Packet::new(
-                    payload::ReadConfig::new(packet_data, segments.location()),
-                    transfer_length,
-                    timer,
-                ),
-                link_generation,
-                segment: 0,
-                format: PhantomData,
-            })
-        } else {
-            // The config is already read.
-            None
+        config: &mut Config<Format>,
+    ) -> Self {
+        let segments = Format::segments();
+        let location = segments.location();
+        *config = Config::from_segments(segments);
+
+        Self {
+            packet: Packet::new(
+                payload::ReadConfig::new(packet_data, location),
+                transfer_length,
+                timer,
+            ),
+            link_generation,
+            segment: 0,
+            format: PhantomData,
         }
     }
 

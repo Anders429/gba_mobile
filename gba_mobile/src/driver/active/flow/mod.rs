@@ -94,7 +94,7 @@ pub(crate) trait ConfigSubFlow<Config>: Sized + Debug {
         timer: Timer,
         packet_data: &mut packet::Data,
         link_generation: Generation,
-        config: &Config,
+        config: &mut Config,
     ) -> Option<Self>;
 
     fn vblank(&mut self) -> Result<(), Timeout>;
@@ -164,7 +164,7 @@ impl ConfigSubFlow<NoConfig> for Empty {
         _timer: Timer,
         _packet_data: &mut packet::Data,
         _link_generation: Generation,
-        _config: &NoConfig,
+        _config: &mut NoConfig,
     ) -> Option<Self> {
         None
     }
@@ -394,10 +394,15 @@ where
         timer: Timer,
         packet_data: &mut packet::Data,
         link_generation: Generation,
-        config: &Config<Format>,
+        config: &mut Config<Format>,
     ) -> Option<Self> {
-        ReadConfig::new(transfer_length, timer, packet_data, link_generation, config)
-            .map(Self::ReadConfig)
+        Some(Self::ReadConfig(ReadConfig::new(
+            transfer_length,
+            timer,
+            packet_data,
+            link_generation,
+            config,
+        )))
     }
 
     fn vblank(&mut self) -> Result<(), Timeout> {
@@ -613,7 +618,7 @@ where
                                 timer,
                                 &mut state.packet_data,
                                 link_generation,
-                                &config,
+                                config,
                             )
                             .map(Self::Config);
                             if config_flow.is_none() {
@@ -664,7 +669,7 @@ where
                                 timer,
                                 &mut state.packet_data,
                                 link_generation,
-                                &config,
+                                config,
                             )
                             .map(Self::Config);
                             if config_flow.is_none() {

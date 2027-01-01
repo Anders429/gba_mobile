@@ -28,10 +28,6 @@ pub struct Config {
 }
 
 impl Config {
-    pub const fn new() -> Segments {
-        Segments::Data
-    }
-
     fn checksum(&self) -> u16 {
         fn array_checksum(bytes: &[u8]) -> u16 {
             bytes
